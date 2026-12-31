@@ -76,6 +76,7 @@ public class GameControll : MonoBehaviour, IUnityAdsListener
     public Animation m_paperPicturesAnimationUI;
     public string m_addPaperPictureAnimation;
     PicturePaper.effectType m_currentEffect = PicturePaper.effectType.Null;
+    private bool m_gameWon;
 
     [Header("Start Cutscene Text Printing")]
     [TextArea(10,100)]
@@ -494,6 +495,11 @@ public class GameControll : MonoBehaviour, IUnityAdsListener
         m_currenPicturestCount += 1;
         m_paperPicturesAnimationUI.Play(m_addPaperPictureAnimation);
         m_currentPapersCountText.text = m_currenPicturestCount.ToString() + "/" + m_needPicturesCount.ToString();
+
+        if (m_currenPicturestCount >= m_needPicturesCount)
+        {
+            GameWin();
+        }
     }
 
     public void AddEyePills(int cnt)
@@ -690,8 +696,12 @@ public class GameControll : MonoBehaviour, IUnityAdsListener
 
     public void GameWin()
     {
+        if (m_gameWon)
+        {
+            return;
+        }
 
-        
+        m_gameWon = true;
         gameControllPanel.SetActive(false);
         gameWinPanel.SetActive(true);
         player.locked = true;

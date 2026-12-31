@@ -1,6 +1,6 @@
 @echo off
 echo ========================================================
-echo   Building Granny 3D: Single Portable EXE & Android APK
+echo   Building Horror Game - MYPROJECTGAME: PC EXE & Android APK
 echo ========================================================
 
 set UNITY_PATH="C:\Program Files\Unity\Hub\Editor\2020.2.0f1\Editor\Unity.exe"
@@ -23,11 +23,11 @@ echo [2/3] Running Unity Batchmode Build...
 %UNITY_PATH% -batchmode -quit -projectPath %PROJECT_PATH% -executeMethod ProjectAutoBuilder.BuildAllBatch -logFile "%~dp0build.log"
 
 echo [3/3] Checking output...
-if exist "%~dp0Builds\Granny_Game_PC.exe" (
-    echo [SUCCESS] Windows Single Portable EXE built: Builds\Granny_Game_PC.exe
+if exist "%~dp0Builds\Horror_Game_PC.exe" (
+    echo [SUCCESS] Windows Single Portable EXE built: Builds\Horror_Game_PC.exe
 )
-if exist "%~dp0Builds\Granny_Mobile.apk" (
-    echo [SUCCESS] Android APK built: Builds\Granny_Mobile.apk
+if exist "%~dp0Builds\Horror_Game.apk" (
+    echo [SUCCESS] Android APK built: Builds\Horror_Game.apk
 )
 
 echo.

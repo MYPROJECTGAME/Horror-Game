@@ -7,6 +7,8 @@ using UnityEngine.UI;
 
 public class PlayerController : MonoBehaviour {
 
+    private const float PcMovementSpeedMultiplier = 0.4f;
+
     [Header("GeneralSettings")]
     [Tooltip("Object with GameControll.cs script")]
     public GameControll gameControll;
@@ -286,12 +288,14 @@ public class PlayerController : MonoBehaviour {
         Vector2 inputDir = new Vector2(inputX, inputY);
         if (inputDir.sqrMagnitude > 1f) inputDir.Normalize();
 
-        Vector3 forvardMove = transform.forward * (inputDir.y * moveSpeed);
-        Vector3 sideMove = transform.right * (inputDir.x * moveSpeed);
+        bool isMobile = Application.isMobilePlatform || (gameControll != null && gameControll.m_mobileTouchInput);
+        float currentMoveSpeed = isMobile || m_running ? moveSpeed : moveSpeed * PcMovementSpeedMultiplier;
+        Vector3 forvardMove = transform.forward * (inputDir.y * currentMoveSpeed);
+        Vector3 sideMove = transform.right * (inputDir.x * currentMoveSpeed);
         characterController.SimpleMove(forvardMove + sideMove);
 
-        m_TPS_Player.SetFloat("DirectionY", inputDir.x * moveSpeed, 0.2f, Time.deltaTime);
-        m_TPS_Player.SetFloat("DirectionX", inputDir.y * moveSpeed, 0.2f, Time.deltaTime);
+        m_TPS_Player.SetFloat("DirectionY", inputDir.x * currentMoveSpeed, 0.2f, Time.deltaTime);
+        m_TPS_Player.SetFloat("DirectionX", inputDir.y * currentMoveSpeed, 0.2f, Time.deltaTime);
         m_TPS_Player.SetBool("Crouch", crouch);
         m_TPS_Player.SetBool("Run", m_running);
 

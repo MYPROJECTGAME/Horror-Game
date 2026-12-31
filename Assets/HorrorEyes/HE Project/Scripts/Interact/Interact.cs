@@ -2,6 +2,7 @@
 using UnityStandardAssets.CrossPlatformInput;
 using UnityEngine.UI;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine.EventSystems;
 
 public class Interact : MonoBehaviour {
@@ -33,6 +34,7 @@ public class Interact : MonoBehaviour {
     Item m_item;
     int m_readState;
     int m_itemTakeState;
+    readonly List<RaycastResult> m_mobileUIRaycastResults = new List<RaycastResult>();
 
 
     private void Start()
@@ -52,10 +54,11 @@ public class Interact : MonoBehaviour {
                 {                  
                     if (Input.GetTouch(i).phase == TouchPhase.Began)
                     {
-                        if (!EventSystem.current.IsPointerOverGameObject(Input.GetTouch(i).fingerId))
+                        Touch touch = Input.GetTouch(i);
+                        if (!IsTouchOverBlockingUI(touch))
                         {
                             RaycastHit hot;
-                            Ray ray = Camera.main.ScreenPointToRay(Input.GetTouch(i).position);
+                            Ray ray = Camera.main.ScreenPointToRay(touch.position);
                             if (Physics.Raycast(ray, out hot, rayDistance, interactLayers))
                             {
                                 if (hot.transform.gameObject.tag == interactTag)
@@ -99,6 +102,26 @@ public class Interact : MonoBehaviour {
         {
             TakingItem();
         }
+    }
+
+    private bool IsTouchOverBlockingUI(Touch touch)
+    {
+        if (EventSystem.current == null)
+        {
+            return false;
+        }
+
+        PointerEventData pointerData = new PointerEventData(EventSystem.current)
+        {
+            pointerId = touch.fingerId,
+            position = touch.position
+        };
+
+        m_mobileUIRaycastResults.Clear();
+        EventSystem.current.RaycastAll(pointerData, m_mobileUIRaycastResults);
+
+        return m_mobileUIRaycastResults.Count > 0 &&
+               m_mobileUIRaycastResults[0].gameObject.name != "TurnAndLookTouchpad";
     }
 
     private void ReadPaper()
@@ -194,7 +217,12 @@ public class Interact : MonoBehaviour {
             if (m_gameController.m_mobileTouchInput)
             {
                RaycastHit hot;
-               Ray ray = Camera.main.ScreenPointToRay(Input.GetTouch(0).position);
+               Vector2 touchPosition = Vector2.zero;
+               if (Input.touchCount > 0)
+               {
+                   touchPosition = Input.GetTouch(0).position;
+               }
+               Ray ray = Camera.main.ScreenPointToRay(touchPosition);
                if (Physics.Raycast(ray, out hot, rayDistance, interactLayers))
                {
                  if (hot.transform.gameObject.tag == interactTag)
@@ -222,6 +250,24 @@ public class Interact : MonoBehaviour {
         }
     }
 
+    public void DropItemCheck(int id, Vector2 screenPosition)
+    {
+        if (player == null || player.locked)
+        {
+            return;
+        }
+
+        RaycastHit hot;
+        Ray ray = Camera.main.ScreenPointToRay(screenPosition);
+        if (Physics.Raycast(ray, out hot, rayDistance, interactLayers))
+        {
+            if (hot.transform.gameObject.tag == interactTag)
+            {
+                CheckRaycastedObject(hot.transform.gameObject, id);
+            }
+        }
+    }
+
     private void CheckRaycastedObject(GameObject target, int dragID)
     {
         
@@ -234,19 +280,25 @@ public class Interact : MonoBehaviour {
                }
               else
                {
-                 if (dragID == target.GetComponent<InteractObject>().m_itemToInteractId)
-                 {
-                    target.GetComponent<InteractObject>().Interact();
+                 InteractObject interactObject = target.GetComponent<InteractObject>();
+                 int requiredItemId = interactObject.m_itemToInteractId;
+                 bool inventoryHasRequiredItem =
+                     dragID == -1 &&
+                     m_gameController.inventory.GetSlotWithSameItem(requiredItemId) != -1;
 
-                    if (target.GetComponent<InteractObject>().m_removeItemAfterUse)
+                 if (dragID == requiredItemId || inventoryHasRequiredItem)
+                 {
+                    interactObject.Interact();
+
+                    if (interactObject.m_removeItemAfterUse)
                     {
-                        m_gameController.inventory.RemoveItem(target.GetComponent<InteractObject>().m_itemToInteractId, 1);
+                        m_gameController.inventory.RemoveItem(requiredItemId, 1);
                     }
                  }else
                  {
-                    if (!target.GetComponent<InteractObject>().m_used || !target.GetComponent<InteractObject>().m_useOneTime)
+                    if (!interactObject.m_used || !interactObject.m_useOneTime)
                     {
-                        m_gameController.ShowTip(target.GetComponent<InteractObject>().m_itemToInteractId, 0);
+                        m_gameController.ShowTip(requiredItemId, 0);
                     }
                 }
                }

@@ -15,7 +15,7 @@ public class GameEndTrigger : MonoBehaviour
     {
         if(other.tag == "Player")
         {
-            if(m_gameControll.m_currenPicturestCount == m_gameControll.m_needPicturesCount)
+            if(m_gameControll.m_currenPicturestCount >= m_gameControll.m_needPicturesCount)
             {
                 m_gameControll.GameWin();
             }else

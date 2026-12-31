@@ -23,23 +23,20 @@ public class ItemDrag : MonoBehaviour, IDragHandler, IEndDragHandler
 
     public void OnDrag(PointerEventData eventData)
     {
-       
-
         if (m_gameControll.m_mobileTouchInput)
         {
             transform.parent = m_newParent;
-            transform.position = Input.GetTouch(0).position;
-            
+            transform.position = eventData.position;
         }else
         {
             transform.parent = m_newParent;
-            transform.position = Input.mousePosition;
+            transform.position = eventData.position;
         }
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        m_interactScript.DropItemCheck(m_mySlot.m_itemID);
+        m_interactScript.DropItemCheck(m_mySlot.m_itemID, eventData.position);
         transform.parent = m_parent;
         transform.localPosition = Vector3.zero;
     }

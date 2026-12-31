@@ -357,7 +357,7 @@ public class MainMenu : MonoBehaviour {
 
     public void rate()
     {
-        Application.OpenURL("https://play.google.com/store/apps/details?id=com.Lordly.Granny3");
+        Application.OpenURL("https://play.google.com/store/apps/details?id=com.myprojectgame.horrorgame");
     }
 
     public void QuitGame()

@@ -85,7 +85,7 @@ public class ProjectAutoBuilder
         string projectRoot = GetProjectRoot();
         string buildsDir = Path.Combine(projectRoot, "Builds");
         string winOutputDir = Path.Combine(buildsDir, "Windows");
-        string exePath = Path.Combine(winOutputDir, "Granny.exe");
+        string exePath = Path.Combine(winOutputDir, "Horror_Game.exe");
 
         if (!Directory.Exists(winOutputDir))
         {
@@ -125,7 +125,7 @@ public class ProjectAutoBuilder
     private static void PackageSingleFileExe(string projectRoot, string winOutputDir, string buildsDir)
     {
         string rarExePath = @"C:\Program Files\WinRAR\Rar.exe";
-        string targetSingleExe = Path.Combine(buildsDir, "Granny_Game_PC.exe");
+        string targetSingleExe = Path.Combine(buildsDir, "Horror_Game_PC.exe");
 
         if (!File.Exists(rarExePath))
         {
@@ -141,11 +141,11 @@ public class ProjectAutoBuilder
         // Create temporary SFX config comment file
         string sfxConfigFile = Path.Combine(buildsDir, "sfx_config.txt");
         string sfxContent = ";SFX script commands\r\n" +
-                            "Setup=Granny.exe\r\n" +
+                            "Setup=Horror_Game.exe\r\n" +
                             "TempMode\r\n" +
                             "Silent=1\r\n" +
                             "Overwrite=1\r\n" +
-                            "Title=Granny 3D\r\n";
+                            "Title=Horror Game - MYPROJECTGAME\r\n";
         File.WriteAllText(sfxConfigFile, sfxContent);
 
         try
@@ -192,7 +192,7 @@ public class ProjectAutoBuilder
     {
         string projectRoot = GetProjectRoot();
         string buildsDir = Path.Combine(projectRoot, "Builds");
-        string apkPath = Path.Combine(buildsDir, "Granny_Mobile.apk");
+        string apkPath = Path.Combine(buildsDir, "Horror_Game.apk");
 
         if (!Directory.Exists(buildsDir))
         {
